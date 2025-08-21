@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Phép toán tập hợp – Biểu đồ Venn, định nghĩa, ví dụ</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [["$","$"],["\\(","\\)"]], displayMath: [["$$","$$"],["\\[","\\]"]] },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" defer></script>
+<style>
+:root{
+  --bg:#f7f8fa; --card:#ffffff; --ring:#1f2937; --muted:#6b7280;
+  --c-union:#7c3aed; --c-inter:#0ea5e9; --c-diff:#ef4444; --btn:#2563eb;
+}
+body{margin:0;font-family:Inter,system-ui,Roboto,sans-serif;background:var(--bg);color:#111;}
+.wrap{max-width:1100px;margin:24px auto;padding:16px}
+.title{font-weight:700;font-size:clamp(20px,2.8vw,28px);margin:0 0 12px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+@media (max-width: 900px){.grid{grid-template-columns:1fr;}}
+.card{background:var(--card);border:1px solid #e5e7eb;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.06);}
+.card .hd{padding:14px 16px;border-bottom:1px dashed #e5e7eb;font-weight:600}
+.card .bd{padding:14px 16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label{font-weight:600;font-size:14px}
+select,input,button{font:inherit}
+select,input{border:1px solid #d1d5db;border-radius:12px;padding:10px 12px;background:#fff;outline:none}
+select:focus,input:focus{border-color:var(--btn);box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+button{cursor:pointer;border:none;border-radius:12px;padding:10px 14px;font-weight:600}
+.btn{background:var(--btn);color:#fff}
+.btn.subtle{background:#eef2ff;color:#1d4ed8}
+.btn.toggle.on{background:#16a34a;color:#fff}
+.btn.toggle.off{background:#9ca3af;color:#fff}
+.venn-wrap{display:flex;justify-content:center;align-items:center;padding:16px}
+.legend{display:flex;gap:10px;justify-content:center;font-size:14px;margin-top:8px;align-items:center}
+.dot{display:inline-block;width:12px;height:12px;border-radius:999px;margin-right:6px;border:1.5px solid var(--ring)}
+.note{background:#f9fafb;border:1px dashed #e5e7eb;border-radius:12px;padding:10px;font-size:13px;color:#4b5563}
+
+/* Style riêng cho nút Tính kết quả và Xoá */
+#btnCalc {
+  background: linear-gradient(135deg, #4CAF50, #2E7D32); /* xanh lá */
+  color: #fff;
+  box-shadow: 0 3px 6px rgba(0, 128, 0, 0.3);
+  transition: 0.3s;
+}
+#btnCalc:hover {
+  background: linear-gradient(135deg, #66BB6A, #388E3C);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 10px rgba(0, 128, 0, 0.4);
+}
+
+#btnClear {
+  background: linear-gradient(135deg, #F44336, #B71C1C); /* đỏ */
+  color: #fff;
+  box-shadow: 0 3px 6px rgba(200, 0, 0, 0.3);
+  transition: 0.3s;
+}
+#btnClear:hover {
+  background: linear-gradient(135deg, #EF5350, #C62828);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 10px rgba(200, 0, 0, 0.4);
+}
+
+/* Nút Hiển thị */
+#btnShow {
+  background: linear-gradient(135deg, #3B82F6, #1E40AF); /* xanh dương đậm */
+  color: #fff;
+  box-shadow: 0 3px 6px rgba(30, 64, 175, 0.3);
+  transition: 0.3s;
+}
+#btnShow:hover {
+  background: linear-gradient(135deg, #60A5FA, #2563EB);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 10px rgba(30, 64, 175, 0.4);
+}
+
+h2 {
+  font-weight: 700;
+  font-size: clamp(20px, 2.8vw, 28px);
+  margin: 0 0 12px;
+  text-align: center;
+  background: linear-gradient(90deg, #2563eb, #7c3aed); /* xanh dương → tím */
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+h3 {
+  font-weight: 16;
+  font-size: clamp(20px, 2.8vw, 13px);
+  margin: 0 0 12px;
+  text-align: ;
+  background: linear-gradient(90deg, #6F2DA8, #8E4585); /* xanh dương → tím */
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+h4 {
+  font-weight: 16;
+  font-size: clamp(20px, 2.8vw, 10px);
+  margin: 0 0 12px;
+  text-align: ;
+  background: linear-gradient(90deg, #008000, #008000); /* xanh dương → tím */
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 class="title"><H2><center> BIỂU ĐỒ VEN-LUYỆN TẬP CÁC PHÉP TOÁN TRÊN TẬP RỜI RẠC </center></h2></h1>
+<p class="sub"><h3><center>“Bản chất của toán học nằm chính ở sự tự do của nó.” Georg Cantor (1845-1918)</center></h3>.</p>
+
+<div class="grid">
+  <!-- CỘT TRÁI -->
+  <section class="card" id="vennCard">
+    <div class="hd"><H4> 1. Các phép toán tập hợp & biểu đồ Venn </H4></div>
+    <div class="bd">
+      <div class="row">
+        <label for="op"><H4> a) Phép toán:</H4></label>
+        <select id="op">
+                   <option value="--">Cho hai tập hợp A, B</option>
+ <option value="union">Hợp $A \cup B$</option>
+          <option value="inter">Giao $A \cap B$</option>
+          <option value="AdiffB">Hiệu $A \setminus B$</option>
+          <option value="BdiffA">Hiệu $B \setminus A$</option>
+          <option value="sym">Hiệu đối xứng $A \triangle B$</option>
+          <option value="BcompA">Bù của B trong A</option>
+        </select>
+        <button class="btn" id="btnShow">Hiển thị</button>
+      </div>
+
+      <div class="venn-wrap">
+        <svg id="venn" width="520" height="320" viewBox="0 0 520 320">
+          <defs>
+            <circle id="circA" cx="200" cy="160" r="90" />
+            <circle id="circB" cx="310" cy="160" r="70" />
+            <!-- B nhỏ cho Bù -->
+            <circle id="smallB" cx="200" cy="160" r="60" />
+            <!-- masks -->
+            <mask id="mAonly">
+              <rect width="100%" height="100%" fill="black"/>
+              <use href="#circA" fill="white"/>
+              <use href="#circB" fill="black"/>
+            </mask>
+            <mask id="mBonly">
+              <rect width="100%" height="100%" fill="black"/>
+              <use href="#circB" fill="white"/>
+              <use href="#circA" fill="black"/>
+            </mask>
+            <mask id="mUnion">
+              <rect width="100%" height="100%" fill="black"/>
+              <use href="#circA" fill="white"/>
+              <use href="#circB" fill="white"/>
+            </mask>
+            <clipPath id="clipA"><use href="#circA"/></clipPath>
+            <mask id="mInter">
+              <rect width="100%" height="100%" fill="black"/>
+              <g clip-path="url(#clipA)">
+                <use href="#circB" fill="white"/>
+              </g>
+            </mask>
+            <!-- mask A \ B nhỏ -->
+            <mask id="mAminusSmallB">
+              <rect width="100%" height="100%" fill="black"/>
+              <use href="#circA" fill="white"/>
+              <use href="#smallB" fill="black"/>
+            </mask>
+          </defs>
+
+          <!-- nền trắng + viền -->
+          <use id="Abase" href="#circA" fill="#fff" stroke="var(--ring)" stroke-width="2"/>
+          <use id="Bbase" href="#circB" fill="#fff" stroke="var(--ring)" stroke-width="2"/>
+          <g id="paint"></g>
+          <use id="Aborder" href="#circA" fill="transparent" stroke="var(--ring)" stroke-width="2"/>
+          <use id="Bborder" href="#circB" fill="transparent" stroke="var(--ring)" stroke-width="2"/>
+          <!-- nhãn ngoài đường tròn -->
+          <text id="labelA" x="80" y="160" text-anchor="middle" font-size="16" fill="#111" font-weight="700">A</text>
+          <text id="labelB" x="370" y="115" text-anchor="middle" font-size="16" fill="#111" font-weight="700">B</text>
+        </svg>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="note" id="defBlock"><span class="muted"><H4> b) Định nghĩa:</H3></span><div id="defContent"></div></div>
+    </div>
+  </section>
+
+  <!-- CỘT PHẢI -->
+  <section class="card">
+    <div class="hd"><h4> 2. Nhập ví dụ & tính kết quả</h4></div>
+    <div class="bd">
+      <div class="row"><label for="setA">Tập $A=$</label><input id="setA" placeholder="vd: Q,U,Y" /></div>
+      <div class="row"><label for="setB">Tập $B=$</label><input id="setB" placeholder="vd: Q,U,A,N,G" /></div>
+      <div class="row">
+        <button class="btn" id="btnCalc">Tính kết quả</button>
+        <button class="btn subtle" id="btnClear">Xoá</button>
+      </div>
+      <div id="kq"></div>
+    </div>
+  </section>
+</div>
+</div>
+
+<script>
+const unique = arr => Array.from(new Set(arr));
+const parseSet = str => (!str)?[]:unique(str.split(',').map(s=>s.trim()).filter(s=>s!==''));
+const toDisplay = arr => `{ ${arr.join(', ')} }`;
+
+const setOps = {
+  union: (A,B)=> unique([...A,...B]),
+  inter: (A,B)=> A.filter(x=>B.includes(x)),
+  AdiffB: (A,B)=> A.filter(x=>!B.includes(x)),
+  BdiffA: (A,B)=> B.filter(x=>!A.includes(x)),
+  sym: (A,B)=> unique([...A.filter(x=>!B.includes(x)),...B.filter(x=>!A.includes(x))]),
+  BcompA: (A,B)=> A.filter(x=>!B.includes(x))
+};
+
+const defs = {
+  union:'$A \\cup B = \\{ x \\mid x \\in A\\ \\text{ hoặc }\\ x \\in B \\}$',
+  inter:'$A \\cap B = \\{ x \\mid x \\in A\\ \\text{ và }\\ x \\in B \\}$',
+  AdiffB:'$A \\setminus B = \\{ x \\mid x \\in A \\text{ và } x \\notin B \\}$',
+  BdiffA:'$B \\setminus A = \\{ x \\mid x \\in B \\text{ và }\\ x \\notin A \\}$',
+  sym:'$A \\triangle B = (A \\setminus B) \\cup (B \\setminus A)$',
+  BcompA:'Bù của B trong A: $C_A B=A\\setminus B =\\{ x \\mid x \\in A \\text{ và } x \\notin B \\} $'
+};
+
+const COLORS = {union:'124,58,237',inter:'14,165,233',AdiffB:'239,68,68',BdiffA:'239,68,68',sym:null,BcompA:'239,68,68'};
+const LABELS = {union:'Hợp $A \\cup B$',inter:'Giao $A \\cap B$',AdiffB:'Hiệu $A \\setminus B$',BdiffA:'Hiệu $B \\setminus A$',sym:'Hiệu đối xứng $A \\triangle B$',BcompA:'Bù của B trong A'};
+
+const paint=document.getElementById('paint');
+const defContent=document.getElementById('defContent');
+const legend=document.getElementById('legend');
+const opSel=document.getElementById('op');
+
+const Abase=document.getElementById('Abase');
+const Bbase=document.getElementById('Bbase');
+const Aborder=document.getElementById('Aborder');
+const Bborder=document.getElementById('Bborder');
+const labelB=document.getElementById('labelB');
+const labelA=document.getElementById('labelA');
+
+function updateLegend(op){
+  legend.innerHTML='';
+  if(op==='sym'){
+    legend.innerHTML=`<span><i class="dot" style="background:rgba(124,58,237,.42);"></i>$A\\setminus B$</span><span><i class="dot" style="background:rgba(239,68,68,.42);"></i>$B\\setminus A$</span>`;
+  } else {
+    legend.innerHTML=`<span><i class="dot" style="background:rgba(${COLORS[op]},.5);"></i>${LABELS[op]}</span>`;
+  }
+  if(window.MathJax) MathJax.typesetPromise?.();
+}
+
+function addMaskRect(maskId,rgb,a){
+  const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  r.setAttribute('width','100%');r.setAttribute('height','100%');
+  r.setAttribute('fill',`rgba(${rgb},${a})`);
+  r.setAttribute('mask',`url(#${maskId})`);
+  paint.appendChild(r);
+}
+
+function paintVenn(op){
+  paint.innerHTML='';
+  // hiển thị B lớn mặc định
+  Bbase.setAttribute('display','inline');
+  Bborder.setAttribute('display','inline');
+  labelB.setAttribute('display','inline');
+
+  if(op==='union'){addMaskRect('mUnion',COLORS.union,0.4);}
+  else if(op==='inter'){addMaskRect('mInter',COLORS.inter,0.55);}
+  else if(op==='AdiffB'){addMaskRect('mAonly',COLORS.AdiffB,0.45);}
+  else if(op==='BdiffA'){addMaskRect('mBonly',COLORS.BdiffA,0.45);}
+  else if(op==='sym'){
+    addMaskRect('mAonly','124,58,237',0.42);
+    addMaskRect('mBonly','239,68,68',0.42);
+  }
+  else if(op==='BcompA'){
+    // Ẩn B lớn
+    Bbase.setAttribute('display','none');      
+    Bborder.setAttribute('display','none');    
+    labelB.setAttribute('display','none');     
+
+    // Tô A \ B nhỏ
+    addMaskRect('mAminusSmallB', COLORS.BcompA, 0.45);
+
+    // Vẽ viền B nhỏ
+    const smallBOutline = document.createElementNS('http://www.w3.org/2000/svg','use');
+    smallBOutline.setAttribute('href','#smallB');
+    smallBOutline.setAttribute('fill','transparent');
+    smallBOutline.setAttribute('stroke','rgba(14,165,233,0.8)');
+    smallBOutline.setAttribute('stroke-width','2');
+    paint.appendChild(smallBOutline);
+
+    // Vẽ nhãn B nhỏ
+    const labelSmallB = document.createElementNS('http://www.w3.org/2000/svg','text');
+    labelSmallB.setAttribute('x','250'); 
+    labelSmallB.setAttribute('y','120'); 
+    labelSmallB.setAttribute('text-anchor','middle'); 
+    labelSmallB.setAttribute('font-size','16'); 
+    labelSmallB.setAttribute('fill','#111'); 
+    labelSmallB.setAttribute('font-weight','700');
+    labelSmallB.textContent='B'; 
+    paint.appendChild(labelSmallB);
+  }
+
+  defContent.innerHTML = defs[op]||'';
+  updateLegend(op);
+  if(window.MathJax) MathJax.typesetPromise?.();
+}
+
+document.getElementById('btnShow').addEventListener('click',()=>paintVenn(opSel.value));
+paintVenn(opSel.value);
+
+// Tính kết quả
+document.getElementById('btnCalc').addEventListener('click',()=>{
+  const A=parseSet(document.getElementById('setA').value);
+  const B=parseSet(document.getElementById('setB').value);
+  const op=opSel.value;
+  let res=[];
+  if(op==='union')res=setOps.union(A,B);
+  else if(op==='inter')res=setOps.inter(A,B);
+  else if(op==='AdiffB')res=setOps.AdiffB(A,B);
+  else if(op==='BdiffA')res=setOps.BdiffA(A,B);
+  else if(op==='sym')res=setOps.sym(A,B);
+  else if(op==='BcompA')res=setOps.BcompA(A,B);
+  document.getElementById('kq').innerHTML='<b>Kết quả:</b> '+toDisplay(res);
+});
+
+document.getElementById('btnClear').addEventListener('click',()=>{
+  document.getElementById('setA').value='';
+  document.getElementById('setB').value='';
+  document.getElementById('kq').innerHTML='';
+});
+</script>
+
+</body>
+<footer class="footer"><center>
+    © 2025 Lê Văn Quý. All rights reserved.</center>
+  </footer>
+
+</html>
